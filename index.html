@@ -47,8 +47,7 @@ h2{font-size:clamp(28px,4vw,44px);margin-bottom:16px}
 /* hero: full screen */
 .hero{position:relative;min-height:calc(100vh - 72px);min-height:calc(100svh - 72px);display:flex;flex-direction:column;padding:40px 0 0;overflow:hidden;background:#06101a}
 .hero-bg,.hero-shade{position:absolute;inset:0}
-.hero-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 55%;opacity:0;transition:opacity 1.2s}
-.hero-bg img.on{opacity:1}
+.hero-bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;background:#050507}
 .hero-shade{background:linear-gradient(90deg,rgba(6,16,26,.8) 0%,rgba(6,16,26,.3) 50%,transparent 100%),linear-gradient(0deg,rgba(6,16,26,.9) 0%,transparent 45%)}
 .hero>.wrap{width:100%;position:relative}
 .hero-in{flex:1;padding-top:8px}
@@ -74,19 +73,19 @@ h2{font-size:clamp(28px,4vw,44px);margin-bottom:16px}
 
 /* sliders */
 .slider{position:relative;margin-top:36px}
-.track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
+.track{-webkit-mask-image:linear-gradient(90deg,#000 94%,transparent);mask-image:linear-gradient(90deg,#000 94%,transparent);display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
 .track::-webkit-scrollbar{display:none}
 .slide{flex:0 0 min(78%,520px);scroll-snap-align:start;border-radius:16px;overflow:hidden;background:var(--bg2);border:1px solid var(--line)}
 .slide{position:relative}.slide .ph{aspect-ratio:16/10;background:var(--bg2)}
 .slide figcaption{position:absolute;left:0;right:0;bottom:0;padding:48px 20px 16px;font-weight:600;font-size:15px;background:linear-gradient(0deg,rgba(6,16,26,.92),transparent)}
 .slide img{width:100%;height:100%;object-fit:cover}
-.slider.colors .slide{flex-basis:min(70%,380px);background:#fff;color:#0e2a33}
-.slider.colors .ph{aspect-ratio:16/10;background:#fff}.slider.colors img{object-fit:contain}
+.slider.colors .slide{flex-basis:min(70%,380px);background:radial-gradient(ellipse at 50% 38%,#34495a 0%,#16232d 72%)}
+.slider.colors .ph{aspect-ratio:16/10;background:none}.slider.colors img{object-fit:contain}
 .slider.colors figcaption{position:static;background:none;text-align:center;padding:4px 0 16px}
-.slider.colors .ph{padding:8px 8px 0}
+.slider.colors .ph{padding:14px 14px 0}
 section{scroll-margin-top:72px}
 .swatch{width:100%;height:100%;display:grid;place-items:center}.swatch i{width:90px;height:90px;border-radius:50%}
-.arrows{display:flex;gap:10px;justify-content:flex-end;margin-bottom:-8px}
+.arrows{display:flex;gap:10px;justify-content:flex-end;margin-bottom:18px}
 .arrows button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--accent);background:none;color:var(--accent);font-size:20px;cursor:pointer}
 .arrows button:hover{background:var(--accent);color:var(--accent-dark)}
 
@@ -115,6 +114,18 @@ input,select,textarea{width:100%;padding:13px 14px;border-radius:10px;border:1px
 #footer img{height:38px;margin-bottom:14px}
 .copy{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
 #float-cta{position:fixed;right:18px;bottom:18px;z-index:60;background:var(--accent);color:var(--accent-dark);padding:13px 20px;border-radius:999px;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+
+/* phone / portrait: show the whole video (no cropping), text below it */
+@media(max-aspect-ratio:1/1),(max-width:700px){
+  .hero{display:block;min-height:0;padding:0;background:#050507}
+  .hero-bg{position:relative;inset:auto;aspect-ratio:16/9;width:100%}
+  .hero-shade{display:none}
+  .hero-in{padding-top:22px}
+  .hero .stats{margin:20px 0 80px}
+  .hero-text{max-width:none}
+  .price b{display:block;margin:2px 0}
+  .slide{flex-basis:84%}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 
 </style>
@@ -134,6 +145,11 @@ input,select,textarea{width:100%;padding:13px 14px;border-radius:10px;border:1px
    Brochure PDF: /brochure/LEV01-Brochure.pdf
    ===================================================================== */
 const I = "images/";
+/* Pictures in the sliders are taken from the LS Auto UAE site (U = its image server).
+   Each slide is [caption, UAE picture, local backup picture]. If the UAE picture ever fails
+   to load, the local backup from /images is shown automatically.
+   To use only your own pictures: delete the 2nd item of a slide and put your path there. */
+const U = "https://images.squarespace-cdn.com/content/v1/68189950c6cec008b3fcfcfc/";
 
 const SITE = {
 
@@ -162,7 +178,9 @@ const SITE = {
     title: "LEV01",
     text: "Feel the power. Embrace the silence. Discover the future.",
     intro: "Discover the LEV01, a premium electric SUV engineered for performance, durability, and efficiency. Now available in Bangladesh through Westgate.",
-    images: [I + "hero/hero.jpg"],   // add more paths to make the hero a slideshow
+    video: "video/LEV01_first_look.mp4",            // desktop
+    video720: "video/LEV01_first_look_720p.mp4",    // phones (smaller file)
+    poster: I + "hero/hero-poster.jpg",             // shown while video loads
     priceLabel: "Starting from", price: "BDT 44.95 lacs*", priceNote: "*T&Cs apply",
     stats: [
       ["517 km", "Range (NEDC)"], ["204 hp", "Maximum Power"], ["320 Nm", "Maximum Torque"],
@@ -194,47 +212,49 @@ const SITE = {
       text: "Lasting assurance on the LEV01's LFP battery, the heart of every electric vehicle, so every kilometre stays worry-free." }]
   },
 
-  /* ---------- SLIDERS (auto-play; [caption, image]) ---------- */
+  /* ---------- SLIDERS (auto-play; [caption, UAE picture, local backup]) ---------- */
   interior: {
     id: "interior", tag: "Interior Design & Features", title: "Crafted for Comfort, Designed for Life.",
     text: "Inside the LEV01, a world of refined comfort awaits: spacious, meticulously crafted, and designed to enhance every journey with intuitive technology.",
     slides: [
-      ["Leather Interior", I + "interior/leather-interior.jpg"],
-      ["Electric Front Seats with Driver Memory", I + "interior/electric-seats-memory.jpg"],
-      ["Ergonomic Digital Cockpit, 12.8\" Touchscreen", I + "interior/digital-cockpit.jpg"],
-      ["9.2\" Driver Display & Wireless Charge Console", I + "interior/wireless-console.jpg"],
-      ["Comfort Entry & Keyless Open & Go", I + "interior/comfort-entry.jpg"],
-      ["Customizable Ambient Lighting", I + "interior/ambient-lighting.jpg"],
-      ["Passenger Utility Console: USB-C 65W, USB-A 15W, 12V", I + "interior/utility-console.jpg"],
-      ["9 Professional Grade Speakers", I + "interior/speakers.jpg"]
+      ["Leather Interior", U + "5d154b67-b068-4ca8-89b3-7dbef75fa01b/LS+Auto+UAE+-+LEV01+Electric+SUV+-+Ergonomic+Cloud-Comfort+Seats.png?format=2500w", I + "interior/leather-interior.jpg"],
+      ["Spacious Cabin, 2,760 mm Wheelbase", U + "9421cd05-d78d-4a48-a674-d797be5e284f/-+LS+Auto+UAE+-+LEV01+Electric+SUV+-+2%2C760mm+Extended+Wheelbase.png?format=2500w", I + "interior/comfort-entry.jpg"],
+      ["Electric Front Seats with Driver Memory", U + "bbb6bf97-8fb8-447f-8bc4-fddd5f878516/LS+Auto+UAE+-+LEV01+Electric+SUV+-+Electric+Front+Seats+with+Memory+Function.png?format=2500w", I + "interior/electric-seats-memory.jpg"],
+      ["Ergonomic Digital Cockpit, 12.8\" Touchscreen & 9.2\" Driver Display", U + "30da7ff5-9260-457c-9978-ad95223748ca/LS+Auto+UAE+-+LEV01+Electric+SUV+-+12.8+inch+Central+Touchscreen+-+9.2+inch+Digital+Driver+Display+-+Wireless+Console.png?format=2500w", I + "interior/digital-cockpit.jpg"],
+      ["Passenger Utility Console: USB-C 65W, USB-A 15W, 12V", U + "4e1ec06e-f5b2-44c1-8c63-af3b728e05f3/LS+Auto+UAE+-+LEV01+Electric+SUV+-+Thoughtfully+Designed+Storage+Spaces.png?format=2500w", I + "interior/utility-console.jpg"],
+      ["Customizable Ambient Lighting", U + "e74de41b-e411-4d4c-83ef-cfafa408758f/LS+Auto+UAE+-+LEV01+Electric+SUV+-+Customizable+Ambient+Lighting.png?format=2500w", I + "interior/ambient-lighting.jpg"],
+      ["9 Professional Grade Speakers", U + "de5ffe43-dcb1-44e1-90f4-1c14a8476d5a/LS+Auto+UAE+-+LEV01+Electric+SUV+-+Panoramic+Sound+Layout.png?format=2500w", I + "interior/speakers.jpg"]
     ]
   },
   exterior: {
     id: "exterior", alt: true, tag: "Exterior Design Features", title: "Dynamic Form, Unmistakable Presence.",
     text: "Every line of the LEV01 has been designed with purpose, blending bold styling, aerodynamic efficiency and modern detailing.",
     slides: [
-      ["Full LED Front Lights", I + "exterior/front-led-lights.jpg"],
-      ["LED Gemstone Rear Lights", I + "exterior/rear-gemstone-lights.jpg"],
-      ["Shark Fin Antenna & Roofline Spoiler", I + "exterior/shark-fin-spoiler.jpg"],
-      ["19\" Alloy Wheels, Aerodynamic Cover", I + "exterior/alloy-wheel.jpg"],
-      ["Full Panoramic Sunroof (CE)", I + "exterior/panoramic-sunroof.jpg"]
+      ["Full LED Front Lights", U + "3be705c6-de0c-4085-882f-b0127f66c88e/LS+Auto+UAE+-+LEV01+Electric+SUV+-+Dark+Knight+Smoked+LED+Headlamps.png?format=2500w", I + "exterior/front-led-lights.jpg"],
+      ["LED Gemstone Rear Lights", U + "d04de540-33c1-4cd0-9762-6ab4c381f7df/LS+Auto+UAE+-+LEV01+Electric+SUV+-+Triple-Gem+LED+Taillights%29.png?format=2500w", I + "exterior/rear-gemstone-lights.jpg"],
+      ["19\" Alloy Wheels, Aerodynamic Cover", U + "2860db82-2d38-439d-a4c4-bd7a301d1d07/LS+Auto+UAE+-+LEV01+Electric+SUV+-+19+Aerodynamic+Alloy+Wheels.png?format=2500w", I + "exterior/alloy-wheel.jpg"],
+      ["Full Panoramic Sunroof (CE)", U + "2b807458-0708-4e33-8ad0-a7220face184/LS+Auto+UAE+-+LEV01+Electric+SUV+-+Panoramic+Sunroof.png?format=2500w", I + "exterior/panoramic-sunroof.jpg"]
     ]
   },
   cargo: {
     id: "cargo", tag: "Cargo & Convenience", title: "Room for Everything.",
     text: "450 L trunk capacity, expandable up to 1,600 L with the rear seats folded.",
     slides: [
-      ["450 L Trunk Capacity", I + "cargo/trunk-450L.jpg"],
-      ["Power Tailgate: open or close at the touch of a button", I + "cargo/power-tailgate.jpg"]
+      ["450 L Trunk Capacity", U + "1cb5da0e-5ab9-4838-a4c0-00b27a18b689/LS+Auto+UAE+-+LEV01+Electric+SUV+-+450L+Trunk+Capacity.png?format=2500w", I + "cargo/trunk-450L.jpg"],
+      ["Up to 1,600 L with Rear Seats Folded", U + "a5075e91-6dc7-4663-9c04-eb52b70c10a3/LS+Auto+UAE+-+LEV01+Electric+SUV+-+1%2C600L+of+Expandable+Cargo+Space.png?format=2500w", I + "cargo/trunk-450L.jpg"],
+      ["Power Tailgate: open or close at the touch of a button", U + "258c103c-d0fd-486b-a134-de9442402e33/LS+Auto+UAE+-+LEV01+Electric+SUV+-+Power+Tailgate.png?format=2500w", I + "cargo/power-tailgate.jpg"]
     ]
   },
   colors: {
     id: "colors", alt: true, cls: "colors", tag: "Exterior Colors", title: "Six Bold Exterior Colors, One Game Changer.",
     text: "Make an entrance in silence. Tailored to reflect your personal style, the LEV01 is available in a selection of head-turning colors.",
-    slides: [
-      ["Moon White", I + "colors/moon-white.jpg"], ["Graphite Grey", I + "colors/graphite-grey.jpg"],
-      ["Stellar Black", I + "colors/stellar-black.jpg"], ["Stratos Cyan", I + "colors/stratos-cyan.jpg"],
-      ["Natron Red", I + "colors/natron-red.jpg"], ["Yellow", I + "colors/yellow.jpg"]
+    slides: [   // Yellow is not on the UAE site, so it uses the local picture only
+      ["Moon White", U + "b56faea3-038c-4367-a188-4f0dc057565c/LS+Auto+UAE+-+LEV01+Electric+SUV+Pearl+White.png?format=1500w", I + "colors/moon-white.webp"],
+      ["Graphite Grey", U + "49beca7c-2350-48f2-bc81-08749187e7f3/LS+Auto+UAE+-+LEV01+Electric+SUV+Graphite+Grey.png?format=1500w", I + "colors/graphite-grey.webp"],
+      ["Stellar Black", U + "5a5c7bd4-1b74-4eb5-9175-542d70771493/LS+Auto+UAE+-+LEV01+Electric+SUV+Stellar+Black.png?format=1500w", I + "colors/stellar-black.webp"],
+      ["Stratos Cyan", U + "67646ee2-9aab-4785-bcac-08ffba91175b/LS+Auto+UAE+-+LEV01+Electric+SUV+Cyan+Blue.png?format=1500w", I + "colors/stratos-cyan.webp"],
+      ["Natron Red", U + "ac3871b7-ba39-4c80-9ec0-0b7dc1ee4d92/LS+Auto+UAE+-+LEV01+Electric+SUV+Natron+Red.png?format=1500w", I + "colors/natron-red.webp"],
+      ["Yellow", I + "colors/yellow.webp"]
     ],
     note: "Actual vehicle colors may vary from the images shown. Colors and interior trims are subject to availability and may change without prior notice."
   },
@@ -242,10 +262,10 @@ const SITE = {
     id: "safety", tag: "5-Star Safety", title: "Built for Drivers, Designed for the Future.",
     text: "The LEV01 is engineered with advanced safety technology, a high-strength steel frame, and reinforced battery protection. Elevated ground clearance ensures stability, comfort and confidence across every journey.",
     slides: [
-      ["9-Longitudinal, 8-Transverse Cage Structure: key areas fortified with 1500 MPa hot-stamped steel", I + "safety/cage-structure.jpg"],
-      ["4-Wheel Independent Suspension: MacPherson strut front, multi-link rear", I + "safety/suspension.jpg"],
-      ["Prodrive-Tuned Chassis", I + "safety/prodrive-chassis.jpg"],
-      ["Advanced 7-in-1 Integrated E-Drive", I + "safety/e-drive.jpg"],
+      ["9-Longitudinal, 8-Transverse Cage Structure: key areas fortified with 1500 MPa hot-stamped steel", U + "abb5faf1-dd06-4a71-81ba-4127b99f7b71/LS+Auto+UAE+-+LEV01+Electric+SUV+-+9-Longitudinal%2C+8-Transverse+Cage+Structure.png?format=1500w", I + "safety/cage-structure.jpg"],
+      ["4-Wheel Independent Suspension: MacPherson strut front, multi-link rear", U + "3dd56d79-f002-4f23-9870-0913e04f1a6b/LS+Auto+UAE+-+LEV01+Electric+SUV+-+4-Wheel+Independent+Suspension.png?format=1500w", I + "safety/suspension.jpg"],
+      ["Prodrive-Tuned Chassis", U + "6839f1b5-a549-472f-a008-6e2df0aaf361/-+LS+Auto+UAE+-+LEV01+Electric+SUV+-+Prodrive-Tuned+Chassis.png?format=1500w", I + "safety/prodrive-chassis.jpg"],
+      ["Advanced 7-in-1 Integrated E-Drive", U + "6092a646-da91-4f7c-b813-804b20428c4e/LS+Auto+UAE+-+LEV01+Electric+SUV+-+Advanced+7-in-1+Integrated+E-Drive.png?format=1500w", I + "safety/e-drive.jpg"],
       ["Dimensions: 4,640 x 1,870 x 1,655 mm", I + "misc/dimensions.jpg"]
     ],
     ncap: ["5-Star Euro NCAP Testing", "6 airbags (dual front, side, curtain) · ESC, ABS, TCS, HAC · TPMS, ISO-FIX, E-call"]
@@ -294,11 +314,11 @@ $('header').innerHTML = `<div class="wrap">
   <nav>${S.header.nav.map(n => `<a href="${n[1]}">${esc(n[0])}</a>`).join('')}</nav>
   <span class="soon">${esc(S.header.badge)}</span></div>`;
 
-/* HERO (full screen, crossfade if more than one image) */
+/* HERO (video background; phones get the smaller 720p file) */
 const h = S.hero;
 $('app').innerHTML = `
 <section class="hero" id="top">
-  <div class="hero-bg">${h.images.map((s,i) => `<img src="${s}" alt="LEV01 Electric SUV" class="${i?'':'on'}">`).join('')}</div>
+  <div class="hero-bg"><video autoplay muted loop playsinline preload="auto" poster="${h.poster}" aria-label="LEV01 Electric SUV first look"><source src="${innerWidth < 900 ? h.video720 : h.video}" type="video/mp4"></video></div>
   <div class="hero-shade"></div>
   <div class="wrap hero-in">
     <h1>${esc(h.title)}</h1><p class="hero-text">${esc(h.text)}</p>
@@ -308,8 +328,7 @@ $('app').innerHTML = `
   <div class="wrap"><div class="stats">${h.stats.map(s => `<div><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('')}</div></div>
 </section>
 <section class="intro"><div class="wrap center"><p class="lead">${esc(h.intro)}</p></div></section>`;
-(function(){const im=[...document.querySelectorAll('.hero-bg img')];if(im.length<2)return;let i=0;
-  setInterval(()=>{im[i].classList.remove('on');i=(i+1)%im.length;im[i].classList.add('on')},5000)})();
+{const v=document.querySelector('.hero-bg video'); v.muted=true; v.play().catch(()=>{});}
 
 /* helpers */
 const head = d => `<div class="center"><p class="tag">${esc(d.tag)}</p><h2>${esc(d.title)}</h2>${d.text?`<p class="lead">${esc(d.text)}</p>`:''}</div>`;
@@ -326,7 +345,8 @@ add('warranty', false, head(w) + `<div class="cards">${w.cards.map(c => `<div cl
 /* SLIDERS */
 function slider(d){
   const slides = d.slides.map(s => {
-    const media = s[1] ? `<img src="${s[1]}" alt="${esc(s[0])}" loading="lazy">` : `<div class="swatch"><i style="background:${s[2]}"></i></div>`;
+    const fb = s[2] ? ` onerror="this.onerror=null;this.src='${s[2]}'"` : '';
+    const media = `<img src="${s[1]}" alt="${esc(s[0])}" loading="lazy"${fb}>`;
     return `<figure class="slide"><div class="ph">${media}</div><figcaption>${esc(s[0])}</figcaption></figure>`;
   }).join('');
   add(d.id, d.alt, head(d) + `<div class="slider ${d.cls||''}"><div class="arrows"><button aria-label="Previous">‹</button><button aria-label="Next">›</button></div><div class="track">${slides}</div></div>` +
