@@ -90,7 +90,7 @@ section{scroll-margin-top:72px}
 .arrows button:hover{background:var(--accent);color:var(--accent-dark)}
 
 /* misc */
-.badge{width:96px;margin-bottom:12px}
+.badge{height:110px;width:auto;margin-bottom:12px}
 .bro{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-top:36px}
 .bro img{border-radius:10px;border:1px solid var(--line);transition:.2s}.bro a:hover img{transform:translateY(-4px);border-color:var(--accent)}
 /* safety */
@@ -184,7 +184,7 @@ const SITE = {
     priceLabel: "Starting from", price: "BDT 44.95 lacs*", priceNote: "*T&Cs apply",
     stats: [
       ["517 km", "Range (NEDC)"], ["204 hp", "Maximum Power"], ["320 Nm", "Maximum Torque"],
-      ["Single Motor FWD", "Drivetrain"], ["63.8 kWh", "Battery Capacity"],
+      ["FWD", "Front Wheel Drive"], ["63.8 kWh", "Battery Capacity"],
       ["55 kW", "DC Fast Charging"], ["450 L", "Cargo Space"]
     ],
     buttons: [["Book Now", "#booking", true], ["Download Brochure", "brochure/LEV01-Brochure.pdf", false]]
@@ -197,19 +197,21 @@ const SITE = {
     trims: [
       { name: "LEV01 SE", price: "BDT 44.95 lacs", items: [
         "Leather seats, 8-way power driver seat with memory", "12.8\" touchscreen, 9.2\" driver display",
-        "Rear camera, front & rear parking sensors", "Power tailgate, smart keyless entry" ] },
+        "Wireless charger, rear camera, front & rear parking sensors", "Power tailgate, smart keyless entry" ] },
       { name: "LEV01 CE", price: "BDT 49.95 lacs", items: [
         "Everything in SE, plus:", "Full panoramic sunroof", "360° panoramic camera",
-        "Driver seat ventilation, wireless charger", "Multi-colour ambient light, voice control" ] }
+        "Driver seat ventilation", "Multi-colour ambient light, voice control" ] }
     ]
   },
 
   /* ---------- WARRANTY ---------- */
   warranty: {
-    badge: I + "misc/warranty-8-years.png",
     tag: "Warranty & Ownership", title: "Confidence, Built In.",
-    cards: [{ name: "Battery Warranty", big: "8 years", sub: "or 150,000 km, whichever comes first.",
-      text: "Lasting assurance on the LEV01's LFP battery, the heart of every electric vehicle, so every kilometre stays worry-free." }]
+    cards: [
+      { badge: I + "misc/warranty-8-years.png", name: "Battery & Motor Warranty", big: "8 years", sub: "or 150,000 km, whichever comes first.",
+        text: "Lasting assurance on the LEV01's LFP battery, the heart of every electric vehicle, so every kilometre stays worry-free." },
+      { badge: I + "misc/warranty-6-years.png", name: "Vehicle Warranty", big: "6 years", sub: "or 150,000 km, whichever comes first.", text: "" }
+    ]
   },
 
   /* ---------- SLIDERS (auto-play; [caption, UAE picture, local backup]) ---------- */
@@ -340,7 +342,7 @@ add('pricing', true, head(p) + `<div class="cards">${p.trims.map(t => `<div clas
 
 /* WARRANTY */
 const w = S.warranty;
-add('warranty', false, head(w) + `<div class="cards">${w.cards.map(c => `<div class="card">${w.badge?`<img class="badge" src="${w.badge}" alt="8 years warranty">`:''}<h3>${esc(c.name)}</h3><div class="big">${esc(c.big)}</div><p><b>${esc(c.sub)}</b></p><p>${esc(c.text)}</p></div>`).join('')}</div>`);
+add('warranty', false, head(w) + `<div class="cards">${w.cards.map(c => `<div class="card">${c.badge?`<img class="badge" src="${c.badge}" alt="${esc(c.big)} warranty">`:''}<h3>${esc(c.name)}</h3><div class="big">${esc(c.big)}</div><p><b>${esc(c.sub)}</b></p>${c.text?`<p>${esc(c.text)}</p>`:''}</div>`).join('')}</div>`);
 
 /* SLIDERS */
 function slider(d){
