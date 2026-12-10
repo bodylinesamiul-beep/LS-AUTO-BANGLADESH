@@ -16,8 +16,8 @@
   --text:#eef4f7; --muted:#9db0bc;
 }
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
-body{font-family:Montserrat,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{font-family:Montserrat,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:clip;max-width:100%}
 img{max-width:100%;display:block}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1180px;margin:auto;padding:0 24px}
@@ -37,7 +37,13 @@ h2{font-size:clamp(28px,4vw,44px);margin-bottom:16px}
 /* header */
 #header{position:sticky;top:0;z-index:50;background:rgba(10,17,23,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 #header .wrap{display:flex;align-items:center;gap:28px;height:72px}
-#header .logo img{height:34px}
+#header .logo{display:flex;align-items:center;gap:10px;min-width:0}
+#header .logo img{height:42px;width:auto;flex-shrink:0}
+.brand-text{display:flex;flex-direction:column;line-height:1.1}
+.brand-text strong{font-size:18px;font-weight:700;letter-spacing:.12em;color:var(--text)}
+.brand-text small{font-size:10px;font-weight:500;letter-spacing:.06em;color:var(--accent);text-transform:uppercase;margin-top:3px}
+.fbrand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+#footer .fbrand img{height:44px;margin-bottom:0}
 #header nav{display:flex;gap:26px;margin-left:auto;font-size:14px;font-weight:500}
 #header nav a:hover{color:var(--accent)}
 .soon{background:var(--accent);color:var(--accent-dark);font-size:12px;font-weight:700;padding:7px 14px;border-radius:999px;white-space:nowrap;animation:pulse 2.4s infinite}
@@ -47,6 +53,7 @@ h2{font-size:clamp(28px,4vw,44px);margin-bottom:16px}
 /* hero: full screen */
 .hero{position:relative;min-height:calc(100vh - 72px);min-height:calc(100svh - 72px);display:flex;flex-direction:column;padding:40px 0 0;overflow:hidden;background:#06101a}
 .hero-bg,.hero-shade{position:absolute;inset:0}
+.hero-bg video{width:100%;height:100%;object-fit:cover;display:block}
 .hero-bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;background:#050507}
 .hero-shade{background:linear-gradient(90deg,rgba(6,16,26,.8) 0%,rgba(6,16,26,.3) 50%,transparent 100%),linear-gradient(0deg,rgba(6,16,26,.9) 0%,transparent 45%)}
 .hero>.wrap{width:100%;position:relative}
@@ -63,7 +70,7 @@ h2{font-size:clamp(28px,4vw,44px);margin-bottom:16px}
 .ctas{display:flex;gap:14px;flex-wrap:wrap}.center .ctas{justify-content:center}
 
 /* warranty + trims */
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:36px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;margin-top:36px}
 .card{border:1px solid var(--line);border-radius:18px;padding:32px;background:var(--bg)}
 .card h3{color:var(--accent);margin-bottom:6px}
 .card .big{font-size:44px;font-weight:700;line-height:1.1}
@@ -91,7 +98,7 @@ section{scroll-margin-top:72px}
 
 /* misc */
 .badge{height:110px;width:auto;margin-bottom:12px}
-.bro{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-top:36px}
+.bro{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:18px;margin-top:36px}
 .bro img{border-radius:10px;border:1px solid var(--line);transition:.2s}.bro a:hover img{transform:translateY(-4px);border-color:var(--accent)}
 /* safety */
 .ncap{margin-top:28px;padding:18px 24px;border:1px solid var(--accent);border-radius:14px;color:var(--muted)}
@@ -103,6 +110,10 @@ form .full{grid-column:1/-1}
 label{font-size:13px;color:var(--muted);display:block;margin-bottom:4px}
 input,select,textarea{width:100%;padding:13px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
 .note{font-size:12px;color:var(--muted)}
+.td-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;max-width:760px;margin:28px auto 0}
+.td-box{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg2);text-align:left}
+.td-box b{display:block;color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.td-box span{font-size:13px;color:var(--text)}
 @media(max-width:600px){form{grid-template-columns:1fr}}
 
 /* footer */
@@ -121,10 +132,27 @@ input,select,textarea{width:100%;padding:13px 14px;border-radius:10px;border:1px
   .hero-bg{position:relative;inset:auto;aspect-ratio:16/9;width:100%}
   .hero-shade{display:none}
   .hero-in{padding-top:22px}
-  .hero .stats{margin:20px 0 80px}
+  .hero .stats{margin:20px 0 36px}
   .hero-text{max-width:none}
   .price b{display:block;margin:2px 0}
   .slide{flex-basis:84%}
+}
+@media(max-width:700px){
+  section{padding:56px 0}
+  .wrap{padding:0 16px}
+  h1,.hero h1{font-size:clamp(36px,10vw,54px)}
+  h2{font-size:clamp(24px,6vw,34px)}
+  .hero-text{font-size:16px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .card{padding:22px}
+  .card .big{font-size:34px}
+  .btn{padding:12px 22px;font-size:14px}
+  #float-cta{right:14px;bottom:14px;padding:11px 16px;font-size:13px}
+  #header .wrap{gap:10px;height:66px}
+  #header .logo img{height:34px}
+  .brand-text strong{font-size:15px;letter-spacing:.09em}
+  .brand-text small{font-size:8.5px;letter-spacing:.04em}
+  .soon{font-size:11px;padding:6px 11px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 
@@ -156,6 +184,9 @@ const SITE = {
   /* ---------- HEADER ---------- */
   header: {
     logo: I + "logo/ls-auto-logo.png",
+    distributorLogo: I + "logo/westgate-logo.png",
+    brandName: "WESTGATE",
+    brandSub: "A Sister Concern of Bodyline",
     badge: "Launching Soon",                       // pill in header
     nav: [                                         // label + section id
       ["LEV01 Electric SUV", "#top"], ["Pricing", "#pricing"],
@@ -167,10 +198,11 @@ const SITE = {
   /* ---------- CONTACT (used in footer + booking form) ---------- */
   contact: {
     phone: "+88017 6050 1111", whatsapp: "8801760501111",
-    email: "westgateus@gmail.com",
+    testDrivePhone: "+880 1719-406666", testDriveWhatsapp: "8801719406666",
+    email: "lsautobangladesh@gmail.com",
     address: "",                                   // add address; hidden if empty
     mapUrl: "",
-    social: { Instagram: "", Facebook: "", LinkedIn: "" }  // hidden if empty
+    social: { Facebook: "#", Instagram: "#", YouTube: "#" }  // replace # with your links
   },
 
   /* ---------- HERO ---------- */
@@ -187,7 +219,7 @@ const SITE = {
       ["FWD", "Front Wheel Drive"], ["63.8 kWh", "Battery Capacity"],
       ["55 kW", "DC Fast Charging"], ["450 L", "Cargo Space"]
     ],
-    buttons: [["Book Now", "#booking", true], ["Download Brochure", "brochure/LEV01-Brochure.pdf", false]]
+    buttons: [["Book Now", "#booking", true], ["Book for Test Drive", "#booking-test-drive", false], ["Download Brochure", "brochure/LEV01-Brochure.pdf", false]]
   },
 
   /* ---------- PRICING & TRIMS ---------- */
@@ -292,7 +324,7 @@ const SITE = {
 
   /* ---------- FOOTER ---------- */
   footer: {
-    title: "LEV01 Electric SUV",
+    title: "LS Auto",
     text: "Meet the LEV01, a fully electric SUV delivering 517 km of range, advanced tech and modern design.",
     tagline: "The official home of the LEV01 Electric SUV in Bangladesh.",
     distributor: "Westgate · Authorized Distributor of LS Auto in Bangladesh",
@@ -308,11 +340,11 @@ const SITE = {
 (function(){
 const S = SITE, $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const wa = (msg) => `https://wa.me/${S.contact.whatsapp}?text=${encodeURIComponent(msg)}`;
+const wa = (msg, num = S.contact.whatsapp) => `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
 
 /* HEADER */
 $('header').innerHTML = `<div class="wrap">
-  <a class="logo" href="#top"><img src="${S.header.logo}" alt="Westgate LEV01"></a>
+  <a class="logo" href="#top"><img src="${S.header.logo}" alt="LS Auto LEV01"></a>
   <nav>${S.header.nav.map(n => `<a href="${n[1]}">${esc(n[0])}</a>`).join('')}</nav>
   <span class="soon">${esc(S.header.badge)}</span></div>`;
 
@@ -325,7 +357,7 @@ $('app').innerHTML = `
   <div class="wrap hero-in">
     <h1>${esc(h.title)}</h1><p class="hero-text">${esc(h.text)}</p>
     <p class="price"><small>${esc(h.priceLabel)}</small> <b>${esc(h.price)}</b> <small>${esc(h.priceNote)}</small></p>
-    <div class="ctas">${h.buttons.map(b => `<a class="btn ${b[2]?'solid':''}" href="${b[1]}"${b[1].endsWith('.pdf')?' target="_blank" rel="noopener"':''}>${esc(b[0])}</a>`).join('')}</div>
+    <div class="ctas">${h.buttons.map(b => `<a class="btn ${b[2]?'solid':''}" href="${b[1]==='#booking-test-drive'?'#booking':b[1]}"${b[1]==='#booking-test-drive'?' data-test-drive="1"':''}${b[1].endsWith('.pdf')?' target="_blank" rel="noopener"':''}>${esc(b[0])}</a>`).join('')}</div>
   </div>
   <div class="wrap"><div class="stats">${h.stats.map(s => `<div><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('')}</div></div>
 </section>
@@ -382,30 +414,47 @@ add('brochure', true, head(br) + `<div class="bro">${br.pages.map((p,i) => `<a h
 
 /* BOOKING (opens WhatsApp with the details; no server needed) */
 const b = S.booking;
-add('booking', false, head(b) + `<form id="bf">
+add('booking', false, head(b) + `<div class="td-info">
+  <div class="td-box"><b>Test Drive Hours</b><span>Daily · 10:00 AM – 7:00 PM</span></div>
+  <div class="td-box"><b>Test Drive Hotline</b><span>${esc(S.contact.testDrivePhone)}</span></div>
+  <div class="td-box"><b>Requirement</b><span>Valid Driving License</span></div>
+  <div class="td-box"><b>Location</b><span>Dhaka (Westgate)</span></div>
+</div><form id="bf">
+  <div><label for="bt">Request type</label><select id="bt"><option value="testdrive">Book for Test Drive</option><option value="booking">General Booking / Inquiry</option></select></div>
+  <div><label for="m">Preferred trim</label><select id="m">${b.models.map(m => `<option>${esc(m)}</option>`).join('')}</select></div>
+  <div><label for="dt">Preferred Test Drive Date</label><input id="dt" type="date"></div>
+  <div><label for="tm">Preferred Time Slot</label><select id="tm"><option value="">Anytime</option><option>10:00 AM – 12:00 PM</option><option>12:00 PM – 3:00 PM</option><option>3:00 PM – 5:00 PM</option><option>5:00 PM – 7:00 PM</option></select></div>
   <div><label for="n">Full name</label><input id="n" required></div>
   <div><label for="ph">Phone</label><input id="ph" type="tel" required></div>
   <div><label for="em">Email</label><input id="em" type="email"></div>
-  <div><label for="m">Preferred trim</label><select id="m">${b.models.map(m => `<option>${esc(m)}</option>`).join('')}</select></div>
+  <div><label for="loc">City / Area</label><input id="loc" placeholder="e.g. Gulshan, Dhaka"></div>
   <div class="full"><label for="msg">Message (optional)</label><textarea id="msg" rows="3"></textarea></div>
   <div class="full center"><button class="btn solid" type="submit">${esc(b.button)}</button></div>
   <p class="note full center">${esc(b.privacy)}</p></form>`);
+document.querySelectorAll('[data-test-drive]').forEach(el => el.addEventListener('click', () => { $('bt').value = 'testdrive'; }));
 $('bf').onsubmit = e => { e.preventDefault();
-  const v = id => $(id).value;
-  window.open(wa(`LEV01 booking request\nName: ${v('n')}\nPhone: ${v('ph')}\nEmail: ${v('em')}\nTrim: ${v('m')}\n${v('msg')}`), '_blank'); };
+  const v = id => $(id).value, isTD = v('bt') === 'testdrive';
+  const targetWa = isTD ? S.contact.testDriveWhatsapp : S.contact.whatsapp;
+  const title = isTD ? 'LEV01 Test Drive Request' : 'LEV01 Booking Request';
+  const extra = [
+    isTD && v('dt') ? `Preferred Date: ${v('dt')}` : '',
+    isTD && v('tm') ? `Preferred Time: ${v('tm')}` : '',
+    v('loc') ? `Location: ${v('loc')}` : ''
+  ].filter(Boolean).join('\n');
+  window.open(wa(`${title}\nName: ${v('n')}\nPhone: ${v('ph')}\nEmail: ${v('em')}\nTrim: ${v('m')}${extra ? '\n' + extra : ''}\n${v('msg')}`, targetWa), '_blank'); };
 
 /* FOOTER */
 const f = S.footer, c = S.contact;
 const soc = Object.entries(c.social).filter(x => x[1]).map(x => `<a href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a>`).join('');
 $('footer').innerHTML = `<div class="wrap"><div class="fgrid">
-  <div><img src="${S.header.logo}" alt=""><h4>${esc(f.title)}</h4><p>${esc(f.text)}</p><p>${esc(f.tagline)}</p></div>
-  <div><h4>Distributor</h4><p>${esc(f.distributor)}</p>${c.address?`<p>${esc(c.address)}</p>`:''}${c.mapUrl?`<a href="${c.mapUrl}">Open in Google Maps</a>`:''}</div>
-  <div><h4>Contact</h4><a href="mailto:${c.email}">${esc(c.email)}</a><a href="tel:${c.phone.replace(/\s/g,'')}">${esc(c.phone)}</a></div>
+  <div><img src="${S.header.logo}" alt="LS Auto"><p>${esc(f.text)}</p><p>${esc(f.tagline)}</p></div>
+  <div><h4>Distributor</h4><div class="fbrand"><img src="${S.header.distributorLogo}" alt="${esc(S.header.brandName)}"><span class="brand-text"><strong>${esc(S.header.brandName)}</strong><small>${esc(S.header.brandSub)}</small></span></div><p>${esc(f.distributor)}</p>${c.address?`<p>${esc(c.address)}</p>`:''}${c.mapUrl?`<a href="${c.mapUrl}">Open in Google Maps</a>`:''}</div>
+  <div><h4>Contact</h4><a href="mailto:${c.email}">${esc(c.email)}</a><a href="tel:${c.phone.replace(/\s/g,'')}">${esc(c.phone)}</a><a href="tel:${c.testDrivePhone.replace(/[\s-]/g,'')}">${esc(c.testDrivePhone)}</a></div>
   ${soc?`<div><h4>Follow</h4>${soc}</div>`:''}</div>
   <div class="copy">${esc(f.copyright)} ${f.links.map(l => `<a style="display:inline;margin-left:14px" href="${l[1]}">${esc(l[0])}</a>`).join('')}<br>${esc(f.disclaimer)}</div></div>`;
 
 /* FLOATING BUTTON */
-const fc = $('float-cta'); fc.href = wa('Hello, I am interested in the LEV01 Electric SUV.'); fc.textContent = 'Book Now on WhatsApp';
+const fc = $('float-cta'); fc.href = wa('Hello, I am interested in the LEV01 Electric SUV.'); fc.textContent = 'Book Now';
 })();
 
 </script>
